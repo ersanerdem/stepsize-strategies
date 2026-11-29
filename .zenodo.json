@@ -1,0 +1,35 @@
+{
+  "title": "stepsize-strategies: a priori variable step size strategies for the Euler method and Taylor methods",
+  "upload_type": "software",
+  "description": "<p>A Python package that chooses the step size of every step <em>before</em> the step is taken, from a bound that guarantees either that the next point stays in the rectangle of Picard's theorem or that the local error stays below a given tolerance. It provides the Picard, error analysis and Picard + error analysis strategies for a single equation, Taylor methods of order 1 to 8 with a guaranteed local error, and strategies for linear and non-linear systems. Derivatives are computed exactly with SymPy. The package is the numerical core of the <a href=\"https://stepsizestrategies.pythonanywhere.com\">Step Size Strategies web application</a>.</p>",
+  "creators": [
+    {
+      "name": "Erdem, Ersan",
+      "affiliation": "Necmettin Erbakan University",
+      "orcid": "0000-0002-0080-2113"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "ordinary differential equations",
+    "Euler method",
+    "Taylor method",
+    "step size",
+    "a priori step size selection",
+    "Picard theorem",
+    "error analysis",
+    "numerical analysis"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://dergipark.org.tr/en/pub/konuralpjournalmath/article/618922",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "https://stepsizestrategies.pythonanywhere.com",
+      "relation": "isDocumentedBy",
+      "resource_type": "other"
+    }
+  ]
+}

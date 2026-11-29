@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the article below."
-title: "stepsize-strategies: variable step size strategies for the Euler method"
+title: "stepsize-strategies: a priori variable step size strategies for the Euler method and Taylor methods"
 type: software
-version: 0.1.0
-date-released: 2026-11-24
+version: 0.2.0
+date-released: 2026-11-28
 license: MIT
 repository-code: "https://github.com/ersanerdem/stepsize-strategies"
 url: "https://stepsizestrategies.pythonanywhere.com"
@@ -11,10 +11,16 @@ authors:
   - family-names: Erdem
     given-names: Ersan
     email: ersanerdem.ee@gmail.com
+    orcid: "https://orcid.org/0000-0002-0080-2113"
+    affiliation: "Necmettin Erbakan University"
 keywords:
   - ordinary differential equations
   - Euler method
+  - Taylor method
   - step size
+  - a priori step size selection
+  - Picard theorem
+  - error analysis
 preferred-citation:
   type: article
   title: "Web Application for Step Size Strategies"

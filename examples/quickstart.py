@@ -9,6 +9,12 @@ for solver, extra in [(sss.picard, {}), (sss.error_analysis, {"delta": 1e-4})]:
     sol = solver("t + x", x0=1, a=1, b=1, **extra)
     print(f"{sol.method:15s} steps={sol.steps:5d}  x(1)={sol.x[-1]:.5f}")
 
+# Higher order: Taylor methods, same local error guarantee with far fewer steps
+for order in (1, 2, 4):
+    sol = sss.taylor("t + x", order=order, x0=1, a=1, b=1, delta=1e-6)
+    print(f"taylor order {order}  steps={sol.steps:5d}  x(1)={sol.x[-1]:.7f}  "
+          f"largest bound={sol.summary()['largest_error_bound']:.1e}")
+
 # Existence not known in advance: Picard + error analysis (stops when the step gets too small)
 sol = sss.picard_error("x^2", x0=1, a=1, b=1, h_min=1e-4)
 print(sol, sol.summary()["largest_step"])

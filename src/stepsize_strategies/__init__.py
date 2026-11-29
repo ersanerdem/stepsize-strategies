@@ -1,9 +1,10 @@
-"""Variable step size strategies for the Euler method.
+"""A priori variable step size strategies for the Euler method and Taylor methods.
 
-Five strategies from the work of the research group at Necmettin Erbakan University
+Strategies from the work of the research group at Necmettin Erbakan University
 (Çelik Kızılkan; Çelik Kızılkan and Aydın) for
 
 * one equation ``x' = f(t, x)``: :func:`picard`, :func:`error_analysis`, :func:`picard_error`
+* one equation, Taylor methods of order 1-8: :func:`taylor`
 * linear systems ``X' = A X``: :func:`linear_system`
 * non-linear systems ``X' = A X + phi(t, X)``: :func:`nonlinear_system`
 
@@ -17,10 +18,17 @@ True
 
 from ._core import ComputationError
 from ._expr import ExpressionError
-from .api import error_analysis, linear_system, nonlinear_system, picard, picard_error
+from .api import (
+    error_analysis,
+    linear_system,
+    nonlinear_system,
+    picard,
+    picard_error,
+    taylor,
+)
 from .result import Solution
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "ComputationError",
@@ -31,5 +39,6 @@ __all__ = [
     "nonlinear_system",
     "picard",
     "picard_error",
+    "taylor",
     "__version__",
 ]

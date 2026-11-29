@@ -236,6 +236,83 @@ def solve_scalar(
     return res
 
 
+# --------------------------------------------------------------------------- Taylor methods
+
+
+def solve_taylor(
+    derivs: Sequence[Callable],
+    *,
+    t0: float,
+    x0: float,
+    a: float,
+    b: float,
+    hp: float,
+    delta: float,
+    max_steps: int = DEFAULT_MAX_STEPS,
+) -> ScalarResult:
+    """Taylor method of order ``k`` for ``x' = f(t, x)`` with an a priori step.
+
+    ``derivs`` holds ``k + 1`` callables ``D_0 .. D_k`` with ``x^{(m+1)} = D_m(t, x)``
+    along solutions: ``D_0 = f`` and ``D_{m+1} = dD_m/dt + dD_m/dx * f``.
+
+    One step is ``x_{i+1} = x_i + sum_{m=1..k} h^m / m! * D_{m-1}(t_i, x_i)``. Its local
+    error is ``h^{k+1} / (k+1)! * |x^{(k+1)}(xi)|``, so the step
+
+        h_i = min{ a, b / M_1, ((k+1)! delta / M_{k+1})^{1/(k+1)} }
+
+    with ``M_1 = max|D_0|`` and ``M_{k+1} = max|D_k|`` over the rectangle
+    ``|t - t_i| <= a, |x - x_i| <= b`` keeps the local error below ``delta``. The
+    Picard part ``b / M_1`` makes sure the exact solution through ``(t_i, x_i)`` stays
+    in that rectangle during the step, so the bound ``M_{k+1}`` really applies.
+    ``k = 1`` is Euler's method: then the error part is the ``error_analysis`` step.
+    """
+    if len(derivs) < 2:
+        raise ValueError("derivs must contain at least D_0 and D_1 (order >= 1)")
+    _check_inputs(a, b, hp, delta)
+    k = len(derivs) - 1
+    factorials = [math.factorial(m) for m in range(k + 2)]
+
+    res = ScalarResult()
+    t, x, covered = t0, x0, 0.0
+    res.t.append(t)
+    res.x.append(x)
+
+    i = 0
+    while True:
+        if i >= max_steps:
+            raise _too_many(max_steps)
+        m1 = rect_max_abs(derivs[0], t, x, a, b)
+        mk = rect_max_abs(derivs[k], t, x, a, b)
+        h_picard = a if m1 == 0 else min(a, b / m1)
+        h_error = math.inf if mk == 0 else (factorials[k + 1] * delta / mk) ** (1.0 / (k + 1))
+        h = min(h_picard, h_error)
+        step = _choose_step(h, covered, a, hp)
+        if step is None:
+            res.stopped_by_hp = not _finished(covered, a)
+            break
+
+        increment = 0.0
+        power = 1.0
+        for m in range(1, k + 1):
+            power *= step
+            increment += power / factorials[m] * _scalar_value(derivs[m - 1], t, x)
+        res.rows.append({
+            "ite": i, "hi": step, "ti": t, "xi": x,
+            "limit": "picard" if h_picard <= h_error else "error",
+            "bound": mk * step ** (k + 1) / factorials[k + 1],
+        })
+        res.h.append(step)
+        x = x + increment
+        t = t + step
+        covered += step
+        _check_finite([x, t])
+        res.t.append(t)
+        res.x.append(x)
+        i += 1
+
+    return res
+
+
 # --------------------------------------------------------------------------- systems (shared)
 
 

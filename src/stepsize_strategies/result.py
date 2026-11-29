@@ -15,7 +15,7 @@ class Solution:
     ----------
     method:
         Name of the strategy (``"picard"``, ``"error_analysis"``, ``"picard_error"``,
-        ``"linear_system"`` or ``"nonlinear_system"``).
+        ``"taylor"``, ``"linear_system"`` or ``"nonlinear_system"``).
     t:
         Time points ``t_0 ... t_n`` (``n + 1`` values).
     x:
@@ -25,6 +25,9 @@ class Solution:
         Step sizes ``h_0 ... h_{n-1}`` (``n`` values).
     local_error:
         Local error of every step (linear systems only), otherwise ``None``.
+    error_bound:
+        A priori bound of the local error of every step (``taylor`` only), otherwise
+        ``None``. Every value is at most ``delta``.
     stopped_by_h_min:
         ``True`` when the strategy asked for a step smaller than ``h_min`` before the
         end of the interval ``[t0, t0 + a]`` was reached.
@@ -38,13 +41,14 @@ class Solution:
     h: np.ndarray
     local_error: np.ndarray | None = None
     stopped_by_h_min: bool = False
+    error_bound: np.ndarray | None = None
     parameters: dict = field(default_factory=dict)
 
     # ------------------------------------------------------------------ basic facts
 
     @property
     def steps(self) -> int:
-        """Number of Euler steps taken."""
+        """Number of steps taken."""
         return int(self.h.size)
 
     @property
@@ -78,6 +82,8 @@ class Solution:
         }
         if self.local_error is not None and self.local_error.size:
             info["largest_local_error"] = float(self.local_error.max())
+        if self.error_bound is not None and self.error_bound.size:
+            info["largest_error_bound"] = float(self.error_bound.max())
         return info
 
     def to_dataframe(self):
@@ -102,6 +108,8 @@ class Solution:
             data["norm"] = self.norm[:n]
         if self.local_error is not None:
             data["local_error"] = self.local_error
+        if self.error_bound is not None:
+            data["error_bound"] = self.error_bound
         return pd.DataFrame(data)
 
     def plot(self, ax=None, *, steps: bool = True):

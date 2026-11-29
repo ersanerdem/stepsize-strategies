@@ -194,6 +194,76 @@ def picard_error(f: Expression, *, x0: Number, a: Number, b: Number, t0: Number 
                          h_min=h_min, max_steps=max_steps, legacy=legacy)
 
 
+MAX_TAYLOR_ORDER = 8
+
+
+def taylor(f: Expression, *, order: int, x0: Number, a: Number, b: Number, delta: Number,
+           t0: Number = 0.0, h_min: Number = 0.0,
+           max_steps: int = DEFAULT_MAX_STEPS) -> Solution:
+    r"""Taylor method of order ``order`` for ``x' = f(t, x)`` with an a priori step.
+
+    The higher-order generalisation of :func:`error_analysis`. One step is
+
+    .. math:: x_{i+1} = x_i + \sum_{m=1}^{k} \frac{h^m}{m!}\, x^{(m)}(t_i),
+
+    where the derivatives along the solution, :math:`x' = f`,
+    :math:`x^{(m+1)} = \partial_t x^{(m)} + \partial_x x^{(m)} f`, are computed exactly
+    with SymPy. Its local error is :math:`\frac{h^{k+1}}{(k+1)!}|x^{(k+1)}(\xi)|`, so every
+    step is chosen before it is taken as
+
+    .. math:: h_i = \min\left\{a,\ \frac{b}{M_1},\
+              \left(\frac{(k+1)!\,\delta}{M_{k+1}}\right)^{1/(k+1)}\right\},
+
+    with :math:`M_1 = \max|f|` and :math:`M_{k+1} = \max|x^{(k+1)}|` over the rectangle
+    :math:`|t - t_i| \le a,\ |x - x_i| \le b`. The Picard part :math:`b/M_1` keeps the
+    exact solution through :math:`(t_i, x_i)` inside the rectangle during the step, so the
+    bound applies; the local error of every step is then at most ``delta``.
+
+    ``order=1`` is Euler's method: the error part is exactly the :func:`error_analysis`
+    step (which does not include the Picard part).
+
+    Parameters
+    ----------
+    order:
+        Order ``k`` of the Taylor method, ``1 <= k <= 8``. Higher orders need the
+        ``(k+1)``-th derivative symbolically; expressions grow quickly.
+    delta:
+        Desired local error of every step.
+    f, x0, t0, a, b, h_min, max_steps:
+        As in :func:`error_analysis`.
+
+    The bound of every step, :math:`M_{k+1} h_i^{k+1}/(k+1)!`, is returned in
+    :attr:`Solution.error_bound`.
+    """
+    if isinstance(order, bool) or not isinstance(order, Integral) or not 1 <= order <= MAX_TAYLOR_ORDER:
+        raise ValueError(f"order must be an integer between 1 and {MAX_TAYLOR_ORDER}")
+    k = int(order)
+    expr = _expression(f, _names(1, system=False), "f")
+    derivs = [expr]
+    for _m in range(k):
+        prev = derivs[-1]
+        derivs.append(sp.diff(prev, _T) + sp.diff(prev, _X) * expr)
+    fns = [sp.lambdify((_T, _X), d, modules="numpy") for d in derivs]
+    params = {
+        "f": str(expr), "order": k, "t0": _number(t0, "t0"), "x0": _number(x0, "x0"),
+        "a": _number(a, "a"), "b": _number(b, "b"), "delta": _number(delta, "delta"),
+        "h_min": _number(h_min, "h_min"),
+    }
+    res = _core.solve_taylor(
+        fns, t0=params["t0"], x0=params["x0"], a=params["a"], b=params["b"],
+        hp=params["h_min"], delta=params["delta"], max_steps=_check_steps(max_steps),
+    )
+    return Solution(
+        method="taylor",
+        t=np.asarray(res.t, dtype=float),
+        x=np.asarray(res.x, dtype=float),
+        h=np.asarray(res.h, dtype=float),
+        error_bound=np.asarray([row["bound"] for row in res.rows], dtype=float),
+        stopped_by_h_min=res.stopped_by_hp,
+        parameters=params,
+    )
+
+
 # --------------------------------------------------------------------------- systems
 
 
@@ -296,5 +366,5 @@ def nonlinear_system(A, phi: Sequence[Expression], x0, *, a: Number, b: Number,
 
 __all__ = [
     "ComputationError", "ExpressionError", "picard", "error_analysis", "picard_error",
-    "linear_system", "nonlinear_system",
+    "taylor", "linear_system", "nonlinear_system",
 ]

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stepsize-strategies"
-version = "0.1.0"
-description = "Variable step size strategies for the Euler method: Picard, error analysis, and linear / non-linear systems."
+version = "0.2.0"
+description = "A priori variable step size strategies for the Euler method and Taylor methods: Picard, error analysis, and linear / non-linear systems."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -14,6 +14,7 @@ authors = [{ name = "Ersan Erdem", email = "ersanerdem.ee@gmail.com" }]
 keywords = [
     "ordinary differential equations", "ODE", "Euler method", "step size",
     "adaptive step", "numerical analysis", "Picard theorem", "error analysis",
+    "Taylor method", "a priori step size",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

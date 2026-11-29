@@ -78,6 +78,72 @@ class ScalarStrategyTests(unittest.TestCase):
         self.assertTrue(sol.parameters["legacy"])
 
 
+class TaylorTests(unittest.TestCase):
+    """Taylor methods of order k with the a priori step h = min{a, b/M_1, ((k+1)! delta / M_{k+1})^(1/(k+1))}."""
+
+    @staticmethod
+    def _local_errors(sol):
+        # x' = t + x: the exact solution through (t_i, x_i) is (x_i + t_i + 1) e^(t - t_i) - t - 1
+        t, x, h = sol.t, sol.x, sol.h
+        exact = (x[:-1] + t[:-1] + 1) * np.exp(h) - (t[:-1] + h) - 1
+        return np.abs(exact - x[1:])
+
+    def test_order_one_is_error_analysis(self):
+        a = sss.taylor("t + x", order=1, x0=1, a=1, b=1, delta=1e-3)
+        b = sss.error_analysis("t + x", x0=1, a=1, b=1, delta=1e-3)
+        np.testing.assert_allclose(a.h, b.h)
+        np.testing.assert_allclose(a.x, b.x)
+
+    def test_first_step_matches_formula(self):
+        # x' = x, order 2: M_1 = max|x| = 2 gives b/M_1 = 0.5; M_3 = max|x'''| = 2
+        sol = sss.taylor("x", order=2, x0=1, a=1, b=1, delta=1e-3)
+        self.assertAlmostEqual(sol.h[0], (6 * 1e-3 / 2) ** (1 / 3))
+
+    def test_picard_part_limits_the_step(self):
+        # order 5, loose delta: the error part is large, b/M_1 = 0.5 decides
+        sol = sss.taylor("x", order=5, x0=1, a=1, b=1, delta=1e-2)
+        self.assertAlmostEqual(sol.h[0], 0.5)
+
+    def test_local_error_below_delta(self):
+        for order in range(1, 6):
+            for delta in (1e-3, 1e-6):
+                sol = sss.taylor("t + x", order=order, x0=1, a=1, b=1, delta=delta)
+                self.assertTrue(sol.reached_end)
+                self.assertLessEqual(self._local_errors(sol).max(), delta)
+                self.assertLessEqual(sol.error_bound.max(), delta * (1 + 1e-12))
+                np.testing.assert_array_less(self._local_errors(sol), sol.error_bound * (1 + 1e-9))
+
+    def test_higher_order_needs_fewer_steps(self):
+        steps = [sss.taylor("t + x", order=k, x0=1, a=1, b=1, delta=1e-6).steps for k in (1, 2, 3, 4)]
+        self.assertEqual(steps, sorted(steps, reverse=True))
+        self.assertLess(steps[3], steps[0] / 50)
+
+    def test_accuracy(self):
+        sol = sss.taylor("t + x", order=4, x0=1, a=1, b=1, delta=1e-8)
+        self.assertAlmostEqual(sol.x[-1], 2 * math.e - 2, places=6)
+
+    def test_constant_right_hand_side(self):
+        sol = sss.taylor("1", order=3, x0=0, a=1, b=1, delta=1e-6)
+        self.assertTrue(sol.reached_end)
+        self.assertAlmostEqual(sol.x[-1], 1.0)
+
+    def test_order_is_checked(self):
+        for bad in (0, 9, 2.5, True, "2"):
+            with self.assertRaises(ValueError):
+                sss.taylor("x", order=bad, x0=1, a=1, b=1, delta=1e-3)
+
+    def test_summary_and_parameters(self):
+        sol = sss.taylor("x", order=3, x0=1, a=1, b=1, delta=1e-4)
+        self.assertEqual(sol.method, "taylor")
+        self.assertEqual(sol.parameters["order"], 3)
+        self.assertLessEqual(sol.summary()["largest_error_bound"], 1e-4 * (1 + 1e-12))
+
+    @unittest.skipUnless(HAS_PANDAS, "pandas is not installed")
+    def test_dataframe_has_error_bound(self):
+        df = sss.taylor("x", order=2, x0=1, a=1, b=1, delta=1e-4).to_dataframe()
+        self.assertEqual(list(df.columns), ["step", "t", "h", "x", "error_bound"])
+
+
 class SystemStrategyTests(unittest.TestCase):
     def test_linear_local_error_uses_matrix_exponential(self):
         A = [[0.0, 1.0], [-1.0, 0.0]]

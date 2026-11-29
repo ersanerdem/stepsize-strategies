@@ -233,7 +233,9 @@ def taylor(f: Expression, *, order: int, x0: Number, a: Number, b: Number, delta
         As in :func:`error_analysis`.
 
     The bound of every step, :math:`M_{k+1} h_i^{k+1}/(k+1)!`, is returned in
-    :attr:`Solution.error_bound`.
+    :attr:`Solution.error_bound`. It bounds the truncation error of the step; the
+    floating-point rounding error (a few units in the last place of :math:`x`) comes on
+    top of it, and the maxima are estimated on a grid over the rectangle.
     """
     if isinstance(order, bool) or not isinstance(order, Integral) or not 1 <= order <= MAX_TAYLOR_ORDER:
         raise ValueError(f"order must be an integer between 1 and {MAX_TAYLOR_ORDER}")

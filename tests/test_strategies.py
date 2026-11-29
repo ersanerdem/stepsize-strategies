@@ -111,7 +111,9 @@ class TaylorTests(unittest.TestCase):
                 self.assertTrue(sol.reached_end)
                 self.assertLessEqual(self._local_errors(sol).max(), delta)
                 self.assertLessEqual(sol.error_bound.max(), delta * (1 + 1e-12))
-                np.testing.assert_array_less(self._local_errors(sol), sol.error_bound * (1 + 1e-9))
+                # the bound covers the truncation error; floating-point rounding (a few
+                # ulp of x) comes on top, so allow 1e-14 absolute for very short steps
+                np.testing.assert_array_less(self._local_errors(sol), sol.error_bound * (1 + 1e-9) + 1e-14)
 
     def test_higher_order_needs_fewer_steps(self):
         steps = [sss.taylor("t + x", order=k, x0=1, a=1, b=1, delta=1e-6).steps for k in (1, 2, 3, 4)]

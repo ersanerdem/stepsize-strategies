@@ -1,5 +1,8 @@
 # stepsize-strategies
 
+[![DOI](https://zenodo.org/badge/github/1470351257.svg)]
+(https://doi.org/10.5281/zenodo.24655631)
+
 A priori variable step size strategies for the Euler method and Taylor methods, as a Python package.
 
 The step of every Euler step is chosen **before** the step is taken, from a bound that

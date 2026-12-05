@@ -7,6 +7,7 @@ Strategies from the work of the research group at Necmettin Erbakan University
 * one equation, Taylor methods of order 1-8: :func:`taylor`
 * linear systems ``X' = A X``: :func:`linear_system`
 * non-linear systems ``X' = A X + phi(t, X)``: :func:`nonlinear_system`
+* the same methods with a fixed step, to compare against: :mod:`stepsize_strategies.baselines`
 
 Example
 -------
@@ -16,6 +17,7 @@ Example
 True
 """
 
+from . import baselines
 from ._core import ComputationError
 from ._expr import ExpressionError
 from .api import (
@@ -28,9 +30,10 @@ from .api import (
 )
 from .result import Solution
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
+    "baselines",
     "ComputationError",
     "ExpressionError",
     "Solution",

@@ -197,6 +197,19 @@ def picard_error(f: Expression, *, x0: Number, a: Number, b: Number, t0: Number 
 MAX_TAYLOR_ORDER = 8
 
 
+def _taylor_derivatives(expr: sp.Expr, order: int) -> list:
+    """``D_0 .. D_k`` with ``x^{(m+1)} = D_m(t, x)`` along solutions (exact, SymPy).
+
+    Shared by :func:`taylor` and the fixed-step Taylor baseline so that both use the same
+    derivatives: ``D_0 = f`` and ``D_{m+1} = dD_m/dt + dD_m/dx * f``.
+    """
+    derivs = [expr]
+    for _m in range(order):
+        prev = derivs[-1]
+        derivs.append(sp.diff(prev, _T) + sp.diff(prev, _X) * expr)
+    return [sp.lambdify((_T, _X), d, modules="numpy") for d in derivs]
+
+
 def taylor(f: Expression, *, order: int, x0: Number, a: Number, b: Number, delta: Number,
            t0: Number = 0.0, h_min: Number = 0.0,
            max_steps: int = DEFAULT_MAX_STEPS) -> Solution:
@@ -241,11 +254,7 @@ def taylor(f: Expression, *, order: int, x0: Number, a: Number, b: Number, delta
         raise ValueError(f"order must be an integer between 1 and {MAX_TAYLOR_ORDER}")
     k = int(order)
     expr = _expression(f, _names(1, system=False), "f")
-    derivs = [expr]
-    for _m in range(k):
-        prev = derivs[-1]
-        derivs.append(sp.diff(prev, _T) + sp.diff(prev, _X) * expr)
-    fns = [sp.lambdify((_T, _X), d, modules="numpy") for d in derivs]
+    fns = _taylor_derivatives(expr, k)
     params = {
         "f": str(expr), "order": k, "t0": _number(t0, "t0"), "x0": _number(x0, "x0"),
         "a": _number(a, "a"), "b": _number(b, "b"), "delta": _number(delta, "delta"),

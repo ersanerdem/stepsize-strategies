@@ -15,7 +15,8 @@ class Solution:
     ----------
     method:
         Name of the strategy (``"picard"``, ``"error_analysis"``, ``"picard_error"``,
-        ``"taylor"``, ``"linear_system"`` or ``"nonlinear_system"``).
+        ``"taylor"``, ``"linear_system"`` or ``"nonlinear_system"``; ``"fixed_euler"`` or
+        ``"fixed_taylor"`` for the fixed-step baselines).
     t:
         Time points ``t_0 ... t_n`` (``n + 1`` values).
     x:

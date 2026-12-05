@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1 (unreleased)
+
+- New `stepsize_strategies.baselines`: the same methods with a constant step, to show what a
+  strategy gains. `baselines.euler(...)` (one equation `f=`, or a system `A=` / `phi=` with the
+  input format of `linear_system` / `nonlinear_system`) and `baselines.taylor(..., order=k)`.
+  The last step is shortened to end at `t0 + a`; the result is a normal `Solution`
+  (`t`, `x`, `h`, `summary()`, `plot()`).
+- `baselines.guaranteed_fixed_step(result)`: the constant step `min h_i` (last step left out)
+  that keeps the guarantee of a strategy run. Tests check on the logistic, pendulum, SIR and
+  Lotka-Volterra examples that the true local error of the fixed-step method never exceeds `delta`.
+- `taylor` and the Taylor baseline share one derivative routine.
+
 ## 0.2.0 (unreleased)
 
 - New `taylor(f, order=k, ...)`: Taylor methods of order 1-8 for `x' = f(t, x)` with the

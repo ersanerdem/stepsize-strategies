@@ -89,6 +89,29 @@ sol = sss.nonlinear_system(
 Numbers may also be given as text: `"pi/4"`, `"1e-3"`, `"0,5"`. Formulas are parsed by a
 safe parser (no `eval`), so text typed by users can be passed in directly.
 
+## Comparison with a fixed step
+
+Every strategy can be compared with the same method at a constant step
+(`stepsize_strategies.baselines`): `euler` for `picard`, `error_analysis`, `picard_error` and
+the systems, `taylor` for `taylor`. `guaranteed_fixed_step` gives the constant step that keeps
+the guarantee of a strategy run.
+
+```python
+from stepsize_strategies import baselines
+
+sol = sss.error_analysis("x*(1-x)", x0=0.1, a=8, b=1, delta=1e-3)    # 366 steps
+h = baselines.guaranteed_fixed_step(sol)                              # min h_i, last step left out
+fixed = baselines.euler("x*(1-x)", x0=0.1, a=8, h=h)                  # 437 steps, same guarantee
+too_big = baselines.euler("x*(1-x)", x0=0.1, a=8, h=10 * h)           # 44 steps, local error > delta
+
+# systems: same inputs as linear_system / nonlinear_system
+baselines.euler(A=[[1, 0], [0, -0.5]], phi=["-0.5*x*y", "0.25*x*y"], x0=[2, 1], a=5, h=0.01)
+baselines.taylor("t + x", order=4, x0=1, a=1, h=0.1)
+```
+
+A fixed step is either small everywhere (more steps than the strategy) or larger than the
+bound allows in some steps; the strategy avoids both.
+
 ## Which strategy?
 
 - Existence and uniqueness of the solution known: `picard` or `error_analysis`.

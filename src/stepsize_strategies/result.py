@@ -143,7 +143,8 @@ class Solution:
         ax.legend()
         ax.grid(alpha=0.3)
         if ax_h is not None and self.steps:
-            ax_h.step(self.t[:-1], self.h, where="post")
+            # the last step runs on to t_final: the step function needs one more point at the end
+            ax_h.step(self.t, list(self.h) + [self.h[-1]], where="post")
             ax_h.set_ylabel("step size h")
             ax_h.set_xlabel("t")
             ax_h.grid(alpha=0.3)

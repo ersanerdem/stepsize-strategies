@@ -283,3 +283,30 @@ class GuaranteeKeptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RoundOffAndPlotTests(unittest.TestCase):
+    def test_exact_number_of_steps_when_h_is_a_over_n(self):
+        self.assertEqual(baselines.euler("-x", x0=1, a=10, h=0.1).steps, 100)
+        for a, n in ((10, 10**6), (1, 10**5), (0.3, 3), (7.7, 77)):
+            self.assertEqual(len(baselines._step_sizes(a, a / n, 10**7)), n, (a, n))
+
+    def test_a_step_that_does_not_divide_a_gives_a_shorter_last_step(self):
+        steps = baselines._step_sizes(1, 0.3, 100)
+        self.assertEqual(len(steps), 4)
+        self.assertAlmostEqual(steps[-1], 0.1)
+        self.assertEqual(baselines._step_sizes(1, 2, 100), [1])
+
+    @unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is not installed")
+    def test_step_size_panel_reaches_t_final(self):
+        import stepsize_strategies as sss
+        import matplotlib.pyplot as plt
+        taylor = sss.taylor("t+x", order=3, x0=1, a=1, b=1, delta=1e-3)
+        for sol in (sss.picard_error("t**2+x**2", x0=0, a=1, b=2, h_min=1e-5), taylor):
+            ax = sol.plot()
+            ax_h = ax.figure.axes[1]
+            xs = ax_h.lines[0].get_xdata()
+            self.assertAlmostEqual(float(xs[-1]), float(sol.t[-1]))
+            self.assertEqual(len(xs), sol.steps + 1)
+            plt.close("all")
+        self.assertEqual(sss.picard_error("t**2+x**2", x0=0, a=1, b=2, h_min=1e-5).steps, 3)

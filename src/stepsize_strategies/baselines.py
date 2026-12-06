@@ -65,15 +65,14 @@ def _step_sizes(a: float, h: float, max_steps: int) -> list[float]:
         raise ComputationError("h must be greater than 0.")
     if a / h > max_steps * (1 + 1e-9):
         raise _core._too_many(max_steps)
-    steps: list[float] = []
-    covered = 0.0
-    while a - covered > _END_TOLERANCE * max(1.0, abs(a)):
-        if len(steps) >= max_steps:
-            raise _core._too_many(max_steps)
-        step = min(h, a - covered)
-        steps.append(step)
-        covered += step
-    return steps
+    # The number of steps is decided from a / h, not by adding h up: with h = a / N the sum of N steps can miss a by
+    # more than a fixed tolerance (many steps), which used to give N + 1 steps, the last one tiny.
+    ratio = a / h
+    count = round(ratio) if abs(ratio - round(ratio)) <= 1e-9 * max(1.0, ratio) else math.ceil(ratio)
+    count = max(count, 1)
+    if count > max_steps:
+        raise _core._too_many(max_steps)
+    return [h] * (count - 1) + [a - h * (count - 1) if count > 1 else a]
 
 
 def euler(f: Expression | None = None, *, x0, a: Number, h: Number, t0: Number = 0.0,

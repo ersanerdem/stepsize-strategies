@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 (unreleased)
+
+- Fixed-step baselines: with `h = a / N` and many steps, round-off could give `N + 1` steps, the last one
+  tiny. The number of steps is now taken from `a / h` (tolerance 1e-9 relative), so `a=10, h=0.1` is
+  exactly 100 steps and `h = a / 10**6` exactly a million.
+- `Solution.plot()`: the step-size panel now draws the last step as a segment up to `t_final`
+  (it was a single point).
+
 ## 0.2.1 (unreleased)
 
 - New `stepsize_strategies.baselines`: the same methods with a constant step, to show what a

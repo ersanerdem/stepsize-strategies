@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.2 (unreleased)
+## 0.2.2 (2026-12-06)
 
 - Fixed-step baselines: with `h = a / N` and many steps, round-off could give `N + 1` steps, the last one
   tiny. The number of steps is now taken from `a / h` (tolerance 1e-9 relative), so `a=10, h=0.1` is
@@ -8,7 +8,7 @@
 - `Solution.plot()`: the step-size panel now draws the last step as a segment up to `t_final`
   (it was a single point).
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2026-12-05)
 
 - New `stepsize_strategies.baselines`: the same methods with a constant step, to show what a
   strategy gains. `baselines.euler(...)` (one equation `f=`, or a system `A=` / `phi=` with the
@@ -20,7 +20,7 @@
   Lotka-Volterra examples that the true local error of the fixed-step method never exceeds `delta`.
 - `taylor` and the Taylor baseline share one derivative routine.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-11-29)
 
 - New `taylor(f, order=k, ...)`: Taylor methods of order 1-8 for `x' = f(t, x)` with the
   a priori step `h = min{a, b/M_1, ((k+1)! delta / M_{k+1})^(1/(k+1))}`, the higher-order

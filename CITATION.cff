@@ -3,7 +3,7 @@ message: "If you use this software, please cite the article below."
 title: "stepsize-strategies: a priori variable step size strategies for the Euler method and Taylor methods"
 type: software
 version: 0.2.2
-date-released: 2026-11-28
+date-released: 2026-12-06
 license: MIT
 repository-code: "https://github.com/ersanerdem/stepsize-strategies"
 url: "https://stepsizestrategies.pythonanywhere.com"
